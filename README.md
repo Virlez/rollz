@@ -101,11 +101,9 @@ Generated artifacts such as `coverage/` and `test-results/` are intentionally om
 
 ### License
 
-This repository is distributed under the custom license in [LICENSE](LICENSE).
+Copyright © 2026 Virlez. Rollz is free and open-source software, licensed under the [GNU General Public License, version 3 (GPL-3.0-only)](LICENSE).
 
-- Reuse, modification, and redistribution are allowed for non-commercial purposes only
-- Any reuse must credit `Virlez`, keep the license notice, and, when reasonably possible, link back to the original repository
-- It is forbidden to include the code, documentation, or images from this repository in any paid product, paid service, SaaS, subscription offering, or billed client work without prior written permission
+You may use, modify, and redistribute Rollz, including commercially, subject to the GPLv3. Redistribution must comply with its conditions, including preserving applicable notices and providing corresponding source code under the GPLv3 when required. Third-party dependencies and assets remain subject to their own licenses.
 
 ---
 
@@ -208,8 +206,6 @@ Les artefacts générés comme `coverage/` et `test-results/` sont volontairemen
 
 ### Licence
 
-Ce dépôt est distribué sous la licence personnalisée disponible dans [LICENSE](LICENSE).
+Copyright © 2026 Virlez. Rollz est un logiciel libre et open source, distribué sous la [GNU General Public License, version 3 (GPL-3.0-only)](LICENSE).
 
-- La réutilisation, la modification et la redistribution sont autorisées uniquement dans un cadre non commercial
-- Toute réutilisation doit créditer `Virlez`, conserver la mention de licence et, lorsque c'est raisonnablement possible, renvoyer vers le dépôt d'origine
-- Il est interdit d'inclure le code, la documentation ou les images de ce dépôt dans un produit payant, un service payant, un SaaS, une offre sur abonnement ou une prestation client facturée sans autorisation écrite préalable
+Vous pouvez utiliser, modifier et redistribuer Rollz, y compris à des fins commerciales, dans le respect de la GPLv3. La redistribution doit respecter ses conditions, notamment la conservation des mentions applicables et la mise à disposition du code source correspondant sous GPLv3 lorsque celle-ci l'exige. Les dépendances et ressources tierces restent soumises à leurs propres licences.
