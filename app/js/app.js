@@ -239,6 +239,7 @@ function init() {
   setupFavoritesInteractions();
 
   updateFormulaPreview();
+  document.body.dataset.rollzReady = 'true';
 }
 
 if (document.readyState === 'loading') {

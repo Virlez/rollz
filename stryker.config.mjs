@@ -2,7 +2,7 @@
 export default {
   mutate: [
     'packages/core/src/{parser,engine,limits,random,roll-service}.ts',
-    'app/js/{parser,engine,random}.js',
+    'app/js/{parser,engine,random}.js', // PWA compatibility adapters; shared core mutations run in its own repository.
   ],
   testRunner: 'vitest',
   vitest: { configFile: 'vitest.config.mts' },

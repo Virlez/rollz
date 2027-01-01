@@ -5,7 +5,7 @@ import * as web from '../../app/js/random.js';
 
 for (const [name, random] of Object.entries({ core, web })) {
   describe(`${name} random source`, () => {
-    beforeEach(() => { vi.stubGlobal('window', { crypto: webcrypto }); });
+    beforeEach(() => { vi.stubGlobal('crypto', webcrypto); vi.stubGlobal('window', { crypto: webcrypto }); });
 
     test('requests the expected RANDOM.ORG parameters and parses newline-separated integers', async () => {
       const fetch = vi.fn().mockResolvedValue(new Response(' 1\n6\n', { status: 200 }));
@@ -74,9 +74,9 @@ for (const [name, random] of Object.entries({ core, web })) {
 }
 
 test('web crypto reports unavailable API instead of inventing a random result', () => {
-  vi.stubGlobal('window', {});
+  vi.stubGlobal('crypto', undefined); vi.stubGlobal('window', {});
   expect(() => web.getCryptoRandomNumbers(1, 6)).toThrow('Web Crypto is unavailable');
-  vi.stubGlobal('window', { crypto: {} });
+  vi.stubGlobal('crypto', {}); vi.stubGlobal('window', { crypto: {} });
   expect(() => web.getCryptoRandomNumbers(1, 6)).toThrow('Web Crypto is unavailable');
 });
 

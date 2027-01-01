@@ -3,6 +3,10 @@ const CACHE_NAME = `rollz-shell-${SERVICE_WORKER_VERSION}`;
 const REQUIRED_APP_SHELL = [
   './',
   './index.html',
+  './vendor/rollz-core/js/browser.mjs',
+  './vendor/rollz-core/js/adapter.mjs',
+  './vendor/rollz-core/pkg/rollz_core.js',
+  './vendor/rollz-core/pkg/rollz_core_bg.wasm',
 ];
 
 const OPTIONAL_APP_SHELL = [
@@ -23,6 +27,10 @@ const OPTIONAL_APP_SHELL = [
   './js/dom.js',
   './js/engine.js',
   './js/favorites.js',
+  './js/favorites-controller.js',
+  './js/favorites-modal.js',
+  './js/roll-mode.js',
+  './js/roll-service.js',
   './js/history.js',
   './js/i18n.js',
   './js/parser.js',
@@ -45,7 +53,7 @@ const OPTIONAL_APP_SHELL = [
 ];
 
 function versionedAsset(path) {
-  return /\.(css|js|webmanifest|svg|png|ttf)$/.test(path)
+  return /\.(css|js|mjs|wasm|webmanifest|svg|png|ttf)$/.test(path)
     ? `${path}?v=${SERVICE_WORKER_VERSION}`
     : path;
 }

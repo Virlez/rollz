@@ -307,7 +307,7 @@ export function registerServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
   if (navigator.webdriver) return;
 
-  window.addEventListener('load', () => {
+  const start = () => {
     let hasRefreshedForNewWorker = false;
 
     const requestSkipWaiting = worker => {
@@ -355,5 +355,7 @@ export function registerServiceWorker() {
         });
       })
       .catch(() => {});
-  }, { once: true });
+  };
+  if (document.readyState === 'complete') start();
+  else window.addEventListener('load', start, { once: true });
 }

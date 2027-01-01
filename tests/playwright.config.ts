@@ -6,7 +6,7 @@ import { defineConfig, devices } from '@playwright/test';
 const baseURL = process.env.BASE_URL || 'http://127.0.0.1:8080';
 const appDir = resolve(__dirname, '..', 'app');
 const httpServerCli = require.resolve('http-server/bin/http-server');
-const webServerCommand = `"${execPath}" "${httpServerCli}" "${appDir}" -a 127.0.0.1 -p 8080 --silent`;
+const webServerCommand = `"${execPath}" "${resolve(__dirname, '..', 'scripts', 'prepare-pwa-core.mjs')}" && "${execPath}" "${httpServerCli}" "${appDir}" -a 127.0.0.1 -p 8080 --silent`;
 
 export default defineConfig({
   testDir: './e2e',
@@ -17,6 +17,7 @@ export default defineConfig({
   reporter: 'list',
   use: {
     baseURL,
+    launchOptions: process.env.ROLLZ_CHROMIUM_PATH ? { executablePath: process.env.ROLLZ_CHROMIUM_PATH } : {},
     trace: 'on-first-retry',
   },
   projects: [

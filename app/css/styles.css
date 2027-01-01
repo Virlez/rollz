@@ -1,11 +1,11 @@
 /* Rollz stylesheet entrypoint.
    Keep the cascade explicit and update versioned imports with the app bump script. */
 
-@import url('./base.css?v=2026-04-25-4');
-@import url('./layout.css?v=2026-04-25-4');
-@import url('./builder.css?v=2026-04-25-4');
-@import url('./results.css?v=2026-04-25-4');
-@import url('./history.css?v=2026-04-25-4');
-@import url('./favorites.css?v=2026-04-25-4');
-@import url('./states.css?v=2026-04-25-4');
-@import url('./responsive.css?v=2026-04-25-4');
+@import url('./base.css?v=2027-01-01-1');
+@import url('./layout.css?v=2027-01-01-1');
+@import url('./builder.css?v=2027-01-01-1');
+@import url('./results.css?v=2027-01-01-1');
+@import url('./history.css?v=2027-01-01-1');
+@import url('./favorites.css?v=2027-01-01-1');
+@import url('./states.css?v=2027-01-01-1');
+@import url('./responsive.css?v=2027-01-01-1');
