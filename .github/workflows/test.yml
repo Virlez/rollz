@@ -73,7 +73,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: ${{ fromJSON(github.event_name == 'pull_request' && '["chromium"]' || '["chromium", "firefox", "webkit"]') }}
+        browser: [chromium, firefox, webkit]
     env:
       CI: 'true'
       PLAYWRIGHT_HTML_OPEN: never

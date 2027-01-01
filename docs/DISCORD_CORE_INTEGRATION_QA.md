@@ -23,3 +23,14 @@ Observations et régressions :
 Vérification locale : 155 unitaires, 49 intégration, 102 E2E Chromium PWA, typechecks/build bot, 55/55 mutants adaptateurs PWA tués (seuil 90 inchangé). Tests du moteur Rust/WASM dans son dépôt ; ce score ne couvre pas les nouvelles branches Discord. Installation Node production seule sans dépendances de développement vérifiée ; construction image Docker sur CI (Docker indisponible sur cloud local).
 
 Restant à vérifier : image CI, interaction sur un serveur Discord de recette autorisé, déploiement effectif du bot et migration d'une base réelle. Aucun envoi Discord ni modification de données réelles.
+
+
+## Contrôle WebKit post-fusion
+
+[CI main 53069259659](https://github.com/Virlez/rollz/actions/runs/53069259659) : unitaires, mutation, Chromium et Firefox réussis, WebKit en échec sur trois scénarios de cache. Reproduction locale réelle sous Playwright WebKit 26.4 WPE, les trois cas rouges. Deux expériences témoins sans aucun fichier de Rollz :
+- Deux documents statiques SVG, cache créé depuis le premier : cache présent avant navigation mais vide après quand le dernier document d'origine est quitté (y compris les réponses issues d'un vrai fetch). Avec un second document de la même origine maintenu ouvert, les entrées restent présentes. Ce comportement du contexte éphémère WPE n'est pas provoqué par le code de nettoyage Rollz.
+- HTML minimal et service worker cache-only : le document est en cache HTTP 200, pourtant `context.setOffline(true)` fait échouer reload et goto avant restitution par le worker (« WebKit encountered an internal error »). Le blocage fut reproduit sans Rollz.
+
+Les tests de préservation des caches gardent un document de l'autre application ouvert, avec contrôle explicite du seed. Sur WebKit, le test offline emploie une vraie coupure de connexion à un serveur HTTP isolé pendant le reload (socket détruite, compteur vérifié), puis le mode offline natif Playwright pour le jet, sans simuler le moteur ni le résultat. Les flags proviennent du cache pendant la coupure de l'origine. Sur Chromium/Firefox, le reload en mode offline global avec un seul onglet demeure exercé. Les trois tests auparavant rouges réussissent sur WebKit local ; aucun code PWA modifié. La matrice PR teste désormais les trois moteurs avant fusion, au lieu de Chromium seul.
+
+Limite : ce résultat ne prouve pas le rechargement single-tab hors ligne dans Safari/iOS sur appareil réel ; le mode offline global de Playwright WebKit ne permet pas de le tester de façon fiable (témoin minimal également rouge).
