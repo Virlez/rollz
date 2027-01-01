@@ -70,3 +70,14 @@ The shared engine is slower in these browser CPU-only cases, but a normal roll a
 - The PWA now imports its random provider directly from the pinned package; removed the unused wrapper module, its cache entry, legacy URL constant, test-only parser re-exports, unused favorite helpers and internal-only exports. Legacy Discord engine/build remains intact. Provider tests target the actual published module; no assertions on active user-facing behavior were dropped.
 - Pages uses `npm ci --omit=dev --workspaces=false --ignore-scripts`: a fresh install staged the same WASM asset with five packages instead of the full development workspace. Generated runtime remains untracked.
 - Cache version 2027-01-01-3; revalidated 172 unit tests, 45 DOM integration tests, 91 Chromium E2E tests, and **55/55** remaining PWA adapter mutants killed with assertions (100%). The six fewer mutants correspond to the removed random wrapper, not excluded production code. Full final CI checks the retained legacy workspace too.
+
+## Exploratory findings promoted to automated regression cases
+
+After cleanup, all 26 successful exploratory charters were repeated in Chromium and passed again; the live RANDOM.ORG attempt again returned `net::ERR_EMPTY_RESPONSE`, with visible Web Crypto fallback. Four additional E2E regression tests were added from those charters:
+
+- HTTP 200 containing a die result outside requested bounds: deterministic crypto fallback and visible provenance.
+- A draw using both RANDOM.ORG and crypto: correct total and fallback label, with the label cleared on a subsequent wholly RANDOM.ORG draw.
+- Duplicate click while an RNG request is deliberately pending: one request, spinner and disabled controls until completion.
+- An existing history entry saved before mode metadata: loads and rerolls without data migration or loss.
+
+The focused `shared-core.spec.ts` run passed all 6 tests in Chromium (including the existing WASM-load and offline cases). The complete E2E inventory is now 95 tests, to be verified by the final CI.
