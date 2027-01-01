@@ -24,7 +24,8 @@
     "test:mutation": "stryker run",
     "typecheck:unit": "tsc -p tests/tsconfig.unit.json",
     "test:integration": "vitest run --config vitest.integration.config.mts",
-    "typecheck:integration": "tsc -p tests/tsconfig.integration.json"
+    "typecheck:integration": "tsc -p tests/tsconfig.integration.json",
+    "build:pwa": "node scripts/prepare-pwa-core.mjs"
   },
   "repository": {
     "type": "git",
@@ -52,5 +53,8 @@
   },
   "engines": {
     "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+  },
+  "dependencies": {
+    "@rollz/wasm-core": "https://github.com/Virlez/rollz-core/releases/download/v0.1.0/rollz-core-0.1.0.tgz"
   }
 }
