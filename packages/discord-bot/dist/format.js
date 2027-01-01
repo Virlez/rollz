@@ -1,4 +1,4 @@
-import { describeFormula } from '@rollz/core';
+import { describeFormula } from '@rollz/wasm-core';
 import { EmbedBuilder } from 'discord.js';
 function renderMode(mode) {
     if (mode.successMode)

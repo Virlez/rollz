@@ -10,5 +10,5 @@
     "skipLibCheck": true,
     "types": ["node", "vitest/globals"]
   },
-  "include": ["unit/**/*.ts", "../packages/core/tests/**/*.ts", "../vitest.config.mts"]
+  "include": ["unit/**/*.ts", "../vitest.config.mts"]
 }

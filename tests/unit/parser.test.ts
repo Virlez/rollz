@@ -1,9 +1,9 @@
 import { describe, test, expect } from 'vitest';
-import * as core from '../../packages/core/src/parser.js';
+import * as core from '@rollz/wasm-core';
 import * as web from '../../app/js/parser.js';
 import { parseFormula, parseFormulaInput } from '@rollz/wasm-core';
 
-// Independent expectations exercise both shipped implementations, not just parity.
+// Independent expectations exercise the released Node entry and the PWA adapter.
 for (const [name, parser] of Object.entries({ core, web: { ...web, parseFormula, parseFormulaInput } })) {
   describe(`${name} parser`, () => {
     test('parses the full request, signed dice, modifiers and both suffix orders', () => {

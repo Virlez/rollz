@@ -1,9 +1,8 @@
 import { webcrypto } from 'node:crypto';
 import { describe, test, expect, vi, beforeEach } from 'vitest';
-import * as core from '../../packages/core/src/random.js';
 import * as web from '@rollz/wasm-core';
 
-for (const [name, random] of Object.entries({ core, web })) {
+for (const [name, random] of Object.entries({ web })) {
   describe(`${name} random source`, () => {
     beforeEach(() => { vi.stubGlobal('crypto', webcrypto); vi.stubGlobal('window', { crypto: webcrypto }); });
 
@@ -37,8 +36,7 @@ for (const [name, random] of Object.entries({ core, web })) {
       });
       expect(random.getCryptoRandomNumbers(3, 6)).toEqual([6, 1, 6]);
       expect(getRandomValues).toHaveBeenCalledTimes(1);
-      if (name === 'core') expect(random.getCryptoRandomNumbers(0, 6)).toEqual([]);
-      else expect(() => random.getCryptoRandomNumbers(0, 6)).toThrow('Invalid draw dimensions');
+      expect(() => random.getCryptoRandomNumbers(0, 6)).toThrow('Invalid draw dimensions');
       expect(getRandomValues).toHaveBeenCalledTimes(1);
     });
 

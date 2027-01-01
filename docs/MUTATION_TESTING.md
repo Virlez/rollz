@@ -1,3 +1,5 @@
+> **Migration Rollz Core v0.1.0 :** les mutations du moteur de dés sont désormais exécutées dans [rollz-core](https://github.com/Virlez/rollz-core). Ici Stryker cible les adaptateurs PWA ; le rapport historique ci-dessous et `MUTATION_RESULTS.json` décrivent le moteur TypeScript supprimé, non le score actuel.
+
 # Tests unitaires, intégration, E2E et mutation
 
 ## Exécution
@@ -14,7 +16,7 @@ npm run test:mutation
 ```
 
 `npm test` lance les tests unitaires, les tests d’intégration puis les tests E2E.
-`npm run test:core` conserve un point d'entrée pour les tests du package partagé.
+`npm run test:core` conserve un point d'entrée pour les tests de contrat du package partagé.
 Les navigateurs des tests E2E s'installent avec `npx playwright install --with-deps`.
 
 Stryker exécute Vitest pour chaque mutation du code de production. Un mutant
@@ -122,7 +124,7 @@ Firefox et WebKit n'ont pas été exécutés localement.
 
 | Fichier | Comportements protégés |
 | --- | --- |
-| `packages/core/tests/roll-core.test.ts` | Requête parsée complète ; erreur de validation précise et borne valide des répétitions. |
+| `tests/unit/roll-core.test.ts` | Requête parsée complète ; erreur de validation précise et borne valide des répétitions. |
 | `tests/unit/parser.test.ts` | Signes, casse, suffixes et nombres à plusieurs chiffres ; rejets partiels ; analyse indépendante des modes ; description et historique web. |
 | `tests/unit/engine.test.ts` | Pools par faces sans réutilisation ; dés négatifs ; avantage et désavantage sur le premier dé ; relance unique ; seuil inclusif ; réussites, échec critique, bonus et groupes ignorés. |
 | `tests/unit/limits.test.ts` | Valeurs par défaut et surcharges ; bornes inclusives et dépassements de chaque limite ; trim avant contrôle ; messages et type des erreurs. |

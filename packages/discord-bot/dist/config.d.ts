@@ -1,4 +1,4 @@
-import { type RollLimits } from '@rollz/core';
+import { type RollLimits } from '@rollz/wasm-core';
 export type PublishMode = 'invocation' | 'dedicated' | 'both';
 export type BotConfig = {
     token: string;

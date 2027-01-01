@@ -1,4 +1,4 @@
-import { describeFormula, type RollBatch, type RollExecution, type RollMode, type Token, type TokenResult } from '@rollz/core';
+import { describeFormula, type RollBatch, type RollExecution, type RollMode, type Token, type TokenResult } from '@rollz/wasm-core';
 import { EmbedBuilder, type MessageCreateOptions } from 'discord.js';
 
 function renderMode(mode: RollMode): string {

@@ -29,6 +29,18 @@ jobs:
       - run: npm run typecheck:integration
       - run: npm run test:integration
       - run: npm run build:bot
+      - name: Build and verify Discord production image
+        run: |
+          docker build -f packages/discord-bot/Dockerfile -t rollz-discord-bot:ci .
+          docker run --rm --entrypoint node rollz-discord-bot:ci --input-type=module -e '
+            import { executeRoll } from "@rollz/wasm-core";
+            import { buildRollMessage } from "./packages/discord-bot/dist/format.js";
+            globalThis.fetch = async () => new Response("4\n");
+            const batch = await executeRoll("1d6+2");
+            if (batch.executions[0].result.total !== 6) process.exit(1);
+            const payload = buildRollMessage(batch, "CI", "QA");
+            if (!payload.embeds[0].toJSON().fields[0].value.includes("Total: 6")) process.exit(1);
+          '
       - run: npm run typecheck:e2e
 
   mutation:

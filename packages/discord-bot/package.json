@@ -12,10 +12,10 @@
     "start": "node dist/index.js"
   },
   "dependencies": {
-    "@rollz/core": "0.1.0",
     "@resvg/resvg-js": "^2.6.2",
     "discord.js": "^14.23.2",
-    "dotenv": "^17.2.3"
+    "dotenv": "^17.2.3",
+    "@rollz/wasm-core": "https://github.com/Virlez/rollz-core/releases/download/v0.1.0/rollz-core-0.1.0.tgz"
   },
   "devDependencies": {
     "tsx": "^4.20.6"

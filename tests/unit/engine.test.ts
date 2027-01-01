@@ -1,7 +1,6 @@
 import { describe, test, expect, vi } from 'vitest';
-import { evaluateTokens as core } from '../../packages/core/src/engine.js';
 import { evaluateTokens as web } from '../../app/js/engine.js';
-import { parseFormula } from '../../packages/core/src/parser.js';
+import { parseFormula } from '@rollz/wasm-core';
 
 // Fail immediately if the engine asks for too many/few dice or the wrong sides.
 function rng(batches: { count: number; sides: number; values: number[] }[]) {
@@ -17,7 +16,7 @@ function rng(batches: { count: number; sides: number; values: number[] }[]) {
 const detail = (finalRolls: number[], subtotal: number) => ({
   finalRolls, subtotal, originalRolls: [], rerollMask: [], successMatches: [], successCount: 0, bonusRolls: [], ignored: false,
 });
-for (const [name, evaluate] of Object.entries({ core, web })) {
+for (const [name, evaluate] of Object.entries({ web })) {
   describe(`${name} engine`, () => {
     // These calculation variants previously started a browser each time.
     test.each<{

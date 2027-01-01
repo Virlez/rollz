@@ -1,4 +1,4 @@
-import { executeRoll, normalizeRollMode, RollValidationError } from '@rollz/core';
+import { executeRoll, normalizeRollMode, RollValidationError } from '@rollz/wasm-core';
 import { EmbedBuilder, PermissionsBitField, type AutocompleteInteraction, type ChatInputCommandInteraction } from 'discord.js';
 import type { BotConfig, PublishMode } from './config.js';
 import type { FavoritesStore } from './favorites-store.js';

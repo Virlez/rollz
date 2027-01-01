@@ -1,4 +1,4 @@
-import { executeRoll, normalizeRollMode, RollValidationError } from '@rollz/core';
+import { executeRoll, normalizeRollMode, RollValidationError } from '@rollz/wasm-core';
 import { EmbedBuilder, PermissionsBitField } from 'discord.js';
 import { buildRollMessage } from './format.js';
 import { publishResponse } from './publish.js';

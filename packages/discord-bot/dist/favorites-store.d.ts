@@ -1,4 +1,4 @@
-import { type AdvantageMode } from '@rollz/core';
+import { type AdvantageMode } from '@rollz/wasm-core';
 export type FavoriteEntry = {
     id: string;
     guildId: string;

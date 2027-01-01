@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { evaluateTokens, parseAndValidateRollRequest, RollValidationError } from '../src/index.js';
+import { evaluateTokens, parseAndValidateRollRequest, RollValidationError } from '@rollz/wasm-core';
 
 function createQueueRng(values: number[]) {
   let cursor = 0;

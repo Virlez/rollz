@@ -29,7 +29,7 @@ For full interface walkthroughs, rules, and examples, use the guides above.
 
 ### Run locally
 
-This is a static project. Install dependencies with `npm ci`, run `npm run build:pwa`, then serve `app/` as the web root. The PWA uses the locked [Rollz Core v0.1.0 release](https://github.com/Virlez/rollz-core/releases/tag/v0.1.0) (Rust/WebAssembly). The legacy Discord workspace is not migrated yet.
+This is a static project. Install dependencies with `npm ci`, run `npm run build:pwa`, then serve `app/` as the web root. The PWA and Discord bot use the locked [Rollz Core v0.1.0 release](https://github.com/Virlez/rollz-core/releases/tag/v0.1.0) (Rust/WebAssembly).
 
 - Example: `npx http-server app`
 - Windows: `cmd /c npx http-server app -p 8081 -c-1`
@@ -134,7 +134,7 @@ Pour les règles détaillées, les captures et les cas d'usage, utilise les guid
 
 ### Lancer en local
 
-Le projet est statique. Installe les dépendances avec `npm ci`, exécute `npm run build:pwa`, puis sers `app/` comme racine web. La PWA utilise la [release Rollz Core v0.1.0](https://github.com/Virlez/rollz-core/releases/tag/v0.1.0) verrouillée (Rust/WebAssembly). Le workspace Discord historique n’est pas encore migré.
+Le projet est statique. Installe les dépendances avec `npm ci`, exécute `npm run build:pwa`, puis sers `app/` comme racine web. La PWA et le bot Discord utilisent la [release Rollz Core v0.1.0](https://github.com/Virlez/rollz-core/releases/tag/v0.1.0) verrouillée (Rust/WebAssembly).
 
 - Exemple : `npx http-server app`
 - Windows : `cmd /c npx http-server app -p 8081 -c-1`

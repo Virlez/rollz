@@ -1,7 +1,6 @@
 /** @type {import('@stryker-mutator/api/core').PartialStrykerOptions} */
 export default {
   mutate: [
-    'packages/core/src/{parser,engine,limits,random,roll-service}.ts',
     'app/js/{parser,engine}.js', // PWA compatibility adapters; shared core mutations run in its own repository.
   ],
   testRunner: 'vitest',
