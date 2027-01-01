@@ -34,7 +34,6 @@ const OPTIONAL_APP_SHELL = [
   './js/history.js',
   './js/i18n.js',
   './js/parser.js',
-  './js/random.js',
   './js/render.js',
   './js/state.js',
   './js/ui.js',

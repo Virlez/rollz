@@ -63,3 +63,10 @@ Seven alternating runs in Chromium, prewarmed parser and engine, identical deter
 | evaluate-5000-dice | 430.00 | 1310.00 | 10 |
 
 The shared engine is slower in these browser CPU-only cases, but a normal roll adds only ~0.04 ms total calculation time and even 5,000 dice took ~1.31 ms. A real RANDOM.ORG request dominates latency. The approximately 1.5 MB uncompressed WASM payload is fetched once then precached. No claim is made about native Rust performance in Nexus RP or cold mobile startup; measure actual devices before optimizing.
+
+## Post-integration cleanup (same PR)
+
+- Removed the 567-line obsolete document appended after the root compatibility redirect. Browser smoke verified that `/` still redirects to `/app/` and an actual WASM roll returns its expected total.
+- The PWA now imports its random provider directly from the pinned package; removed the unused wrapper module, its cache entry, legacy URL constant, test-only parser re-exports, unused favorite helpers and internal-only exports. Legacy Discord engine/build remains intact. Provider tests target the actual published module; no assertions on active user-facing behavior were dropped.
+- Pages uses `npm ci --omit=dev --workspaces=false --ignore-scripts`: a fresh install staged the same WASM asset with five packages instead of the full development workspace. Generated runtime remains untracked.
+- Cache version 2027-01-01-3; revalidated 172 unit tests, 45 DOM integration tests, 91 Chromium E2E tests, and **55/55** remaining PWA adapter mutants killed with assertions (100%). The six fewer mutants correspond to the removed random wrapper, not excluded production code. Full final CI checks the retained legacy workspace too.

@@ -50,7 +50,7 @@ export function getFormulaCompatibilityIssues(formulas, mode = {}) {
   return issues;
 }
 
-export function clampModifier(value) {
+function clampModifier(value) {
   return Math.max(-99, Math.min(99, value));
 }
 
@@ -275,7 +275,7 @@ export function updateInstallUI() {
   dom.installBtn.hidden = state.isInstalled || !state.deferredInstallPrompt;
 }
 
-export async function triggerInstallPrompt() {
+async function triggerInstallPrompt() {
   if (!state.deferredInstallPrompt) return;
 
   const installPrompt = state.deferredInstallPrompt;

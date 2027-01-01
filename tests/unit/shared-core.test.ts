@@ -2,14 +2,10 @@ import { expect, test } from 'vitest';
 import * as shared from '@rollz/wasm-core';
 import * as parser from '../../app/js/parser.js';
 import * as engine from '../../app/js/engine.js';
-import * as random from '../../app/js/random.js';
 
-test('PWA uses the published WASM parser and random source rather than parallel implementations', () => {
+test('PWA uses the published WASM parser rather than parallel implementations', () => {
   expect(parser.parseRollRequest).toBe(shared.parseRollRequest);
-  expect(parser.parseFormula).toBe(shared.parseFormula);
   expect(parser.describeRollRequest).toBe(shared.describeRollRequest);
-  expect(random.fetchFromRandomOrg).toBe(shared.fetchFromRandomOrg);
-  expect(random.createRandomNumberSource).toBe(shared.createRandomNumberSource);
 });
 
 test('PWA evaluator preserves the published WASM calculation with null modifier slots', async () => {

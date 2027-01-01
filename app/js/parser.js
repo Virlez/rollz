@@ -42,7 +42,7 @@
 
 // Dice parsing and description come from the versioned shared WASM core.
 import { normalizeRollMode, validateRollRequest } from '@rollz/wasm-core';
-export { parseFormula, parseFormulaInput, parseRollRequest, describeFormula, describeFormulaInput, describeRollRequest, analyzeFormulas, normalizeRollMode } from '@rollz/wasm-core';
+export { parseRollRequest, describeFormula, describeRollRequest, analyzeFormulas, normalizeRollMode } from '@rollz/wasm-core';
 
 /**
  * @param {Partial<HistoryEntry>} entry

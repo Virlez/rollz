@@ -183,7 +183,7 @@ export function buildHistoryBreakdownSummary(tokens, result) {
  * @param {number} ts
  * @returns {string}
  */
-export function formatTime(ts) {
+function formatTime(ts) {
   const diff = Date.now() - ts;
   if (diff < 60_000) return t('justNow');
   if (diff < 3_600_000) return `${Math.floor(diff / 60_000)}${t('mAgo')}`;

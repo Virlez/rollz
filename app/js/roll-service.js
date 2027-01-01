@@ -3,7 +3,7 @@ import { evaluateTokens } from './engine.js';
 import { buildHistoryBreakdownSummary, pushHistory } from './history.js';
 import { t } from './i18n.js';
 import { normalizeRollMode, parseRollRequest, isWithinRequestLimits } from './parser.js';
-import { createRandomNumberSource } from './random.js';
+import { createRandomNumberSource } from '@rollz/wasm-core';
 import { renderResult } from './render.js';
 import { getCurrentRollMode } from './roll-mode.js';
 import { state } from './state.js';

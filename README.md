@@ -6,7 +6,7 @@
 
 ## English
 
-Rollz is a TTRPG dice roller built with plain HTML, CSS, and JavaScript. It uses `random.org` when available and falls back to `crypto` when needed.
+Rollz is a TTRPG dice roller with a plain HTML, CSS and JavaScript interface and the shared Rust/WebAssembly Rollz Core engine. It uses `random.org` when available and falls back to Web Crypto when needed.
 
 ### Why Rollz?
 
@@ -66,7 +66,7 @@ Use Node.js 24 and `npm ci`. Unit and mutation testing: [guide and results](docs
 
 ```text
 rollz/
-├── index.html
+├── index.html  # redirects to app/
 ├── LICENSE
 ├── README.md
 ├── app/
@@ -111,7 +111,7 @@ You may use, modify, and redistribute Rollz, including commercially, subject to 
 
 ## Français
 
-Rollz est un lanceur de dés JDR/TTRPG dark fantasy conçu en HTML, CSS et JavaScript vanilla. Il utilise `random.org` quand disponible et bascule sur `crypto` si nécessaire.
+Rollz est un lanceur de dés JDR/TTRPG dark fantasy avec une interface HTML, CSS et JavaScript vanilla et le moteur partagé Rollz Core en Rust/WebAssembly. Il utilise `random.org` quand disponible et bascule sur Web Crypto si nécessaire.
 
 ### Pourquoi Rollz ?
 
@@ -175,7 +175,7 @@ rollz/
 ├── LICENSE
 ├── README.md
 ├── app/
-│   ├── index.html
+│   ├── index.html  # redirection vers app/
 │   ├── manifest.webmanifest
 │   ├── sw.js
 │   ├── css/

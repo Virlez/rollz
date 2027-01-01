@@ -1,9 +1,10 @@
 import { describe, test, expect } from 'vitest';
 import * as core from '../../packages/core/src/parser.js';
 import * as web from '../../app/js/parser.js';
+import { parseFormula, parseFormulaInput } from '@rollz/wasm-core';
 
 // Independent expectations exercise both shipped implementations, not just parity.
-for (const [name, parser] of Object.entries({ core, web })) {
+for (const [name, parser] of Object.entries({ core, web: { ...web, parseFormula, parseFormulaInput } })) {
   describe(`${name} parser`, () => {
     test('parses the full request, signed dice, modifiers and both suffix orders', () => {
       expect(parser.parseRollRequest(' 2X d20 + 6 ; -2D6>=4r1-3 ')).toEqual({
