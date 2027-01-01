@@ -244,7 +244,7 @@ export function updateFormulaPreview() {
 
   dom.formulaPreview.textContent = '✓  ' + describeRollRequest(request) + advWarning + successWarning;
   dom.formulaPreview.className = 'formula-preview is-valid';
-  dom.rollBtn.disabled = false;
+  dom.rollBtn.disabled = state.isRolling;
 }
 
 /**

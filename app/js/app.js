@@ -1,4 +1,4 @@
-import { DICE_SIDES } from './constants.js';
+import { DICE_SIDES, HISTORY_KEY, FAVORITES_KEY } from './constants.js';
 import { renderDicePalette } from './dice-palette.js';
 import { dom } from './dom.js';
 import { setupFavoritesInteractions } from './favorites-controller.js';
@@ -79,8 +79,13 @@ function init() {
   setupInstallPrompt();
   setupFavoritesModal();
   registerServiceWorker();
-  loadHistory();
   loadFavorites();
+  loadHistory();
+
+  window.addEventListener('storage', event => {
+    if (event.key === null || event.key === HISTORY_KEY) loadHistory();
+    if (event.key === null || event.key === FAVORITES_KEY) { loadFavorites(); renderHistory(); }
+  });
 
   window.addEventListener('online', updateOfflineUI);
   window.addEventListener('offline', updateOfflineUI);

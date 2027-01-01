@@ -36,11 +36,19 @@ function formatDieValues(detail) {
   }).join(', ');
 }
 
+let historyWriteFailed = false;
+
+function readHistory() {
+  const raw = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+  if (!Array.isArray(raw)) return [];
+  return raw.filter(entry => entry && typeof entry === 'object' && typeof entry.formula === 'string' && entry.formula.trim())
+    .map(normalizeHistoryEntry).slice(0, MAX_HISTORY);
+}
+
 export function loadHistory() {
-  try {
-    state.history = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]').map(normalizeHistoryEntry);
-  } catch {
-    state.history = [];
+  // Keep unsaved in-memory history if storage is unavailable or at quota.
+  if (!historyWriteFailed) {
+    try { state.history = readHistory(); } catch {}
   }
   renderHistory();
 }
@@ -48,13 +56,18 @@ export function loadHistory() {
 export function saveHistory() {
   try {
     localStorage.setItem(HISTORY_KEY, JSON.stringify(state.history.slice(0, MAX_HISTORY)));
-  } catch {}
+    historyWriteFailed = false;
+  } catch { historyWriteFailed = true; }
 }
 
 /**
  * @param {HistoryEntry} entry
  */
 export function pushHistory(entry) {
+  // Another tab may have appended or cleared history while this roll was pending.
+  if (!historyWriteFailed) {
+    try { state.history = readHistory(); } catch {}
+  }
   state.history.unshift(entry);
   if (state.history.length > MAX_HISTORY) state.history.length = MAX_HISTORY;
   saveHistory();

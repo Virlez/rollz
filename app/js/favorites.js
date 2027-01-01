@@ -117,7 +117,12 @@ export function loadFavorites() {
   try {
     const rawEntries = JSON.parse(localStorage.getItem(FAVORITES_KEY) || '[]');
     if (Array.isArray(rawEntries) && rawEntries.some(entry => entry && typeof entry === 'object' && Array.isArray(entry.favorites))) {
-      state.favorites = rawEntries.map(normalizeFavoriteCategory).filter(Boolean);
+      const categories = rawEntries.map(normalizeFavoriteCategory).filter(Boolean);
+      const legacy = rawEntries.filter(entry => !entry || typeof entry !== 'object' || !Array.isArray(entry.favorites))
+        .map(normalizeFavoriteEntry).filter(Boolean);
+      state.favorites = categories;
+      if (legacy.length) ensureDefaultCategory().favorites.push(...legacy);
+      ensureFavoriteCountLimit();
     } else if (Array.isArray(rawEntries)) {
       const migratedFavorites = rawEntries.map(normalizeFavoriteEntry).filter(Boolean).slice(0, MAX_FAVORITES);
       state.favorites = migratedFavorites.length > 0

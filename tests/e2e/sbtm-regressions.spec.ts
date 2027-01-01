@@ -34,6 +34,65 @@ test('the Rollz service worker does not delete another application cache', async
   }).toBe('preserve');
 });
 
+test('editing a focused formula and pressing Enter during a pending roll cannot start a second request', async ({ page }) => {
+  const sides: string[] = [];
+  let release!: () => void;
+  const firstPending = new Promise<void>(resolve => { release = resolve; });
+  await page.route(/random\.org\/integers/, async route => {
+    sides.push(new URL(route.request().url()).searchParams.get('max')!);
+    if (sides.length === 1) await firstPending;
+    await route.fulfill({ status: 200, contentType: 'text/plain', body: '4\n' });
+  });
+  const app = new RollzApp(page);
+  await app.goto();
+  await app.fillFormula('1d6');
+  await app.formulaInput.press('Enter');
+  try {
+    await expect(page.locator('#spinner-overlay')).toBeVisible();
+    await app.formulaInput.press('Control+a');
+    await page.keyboard.type('1d8');
+    await expect(app.rollButton).toBeDisabled();
+    await page.keyboard.press('Enter');
+    expect(sides).toEqual(['6']);
+  } finally { release(); }
+  await expect(app.resultTotal).toHaveText('4');
+  await expect(app.rollButton).toBeEnabled();
+  await app.roll();
+  expect(sides).toEqual(['6', '8']);
+  await expect(page.locator('.history-entry')).toHaveCount(2);
+});
+
+test('sequential rolls in two tabs retain both history entries and keep both views current', async ({ context }) => {
+  const first = await context.newPage();
+  const second = await context.newPage();
+  await mockRandomOrg(first, [3]);
+  await mockRandomOrg(second, [5]);
+  const a = new RollzApp(first), b = new RollzApp(second);
+  await a.goto(); await b.goto();
+  await a.rollFormula('1d4');
+  await expect(second.locator('.history-entry')).toHaveCount(1);
+  await b.rollFormula('1d8');
+  await expect(first.locator('.history-entry')).toHaveCount(2);
+  await a.reload();
+  await expect(first.locator('.history-total')).toHaveText(['5', '3']);
+});
+
+test('an unavailable persistent history store does not discard in-session rolls', async ({ page }) => {
+  await mockRandomOrg(page, [3, 5]);
+  const app = new RollzApp(page);
+  await app.goto();
+  await page.evaluate(() => {
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function(key, value) {
+      if (key === 'rollz_history') throw new DOMException('quota', 'QuotaExceededError');
+      return original.call(this, key, value);
+    };
+  });
+  await app.rollFormula('1d4');
+  await app.rollFormula('1d8');
+  await expect(page.locator('.history-total')).toHaveText(['5', '3']);
+});
+
 test('failed startup removes only broken Rollz runtime responses from an old cache', async ({ page }) => {
   await page.route('**/seed-runtime-cache', route => route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Cache setup</title>' }));
   await page.goto('/seed-runtime-cache');
@@ -61,3 +120,14 @@ test('failed startup removes only broken Rollz runtime responses from an old cac
   await expect(page.locator('.history-total')).toHaveText('4');
 });
 
+test('a history entry saved as a favorite retains the pressed star after reload', async ({ page }) => {
+  await mockRandomOrg(page, [4]);
+  const app = new RollzApp(page);
+  await app.goto();
+  await app.rollFormula('1d6');
+  await app.saveHistoryFavorite(0);
+  await expect(app.historyFavoriteButton(0)).toHaveAttribute('aria-pressed', 'true');
+  await app.reload();
+  await expect(app.favoriteCategories).toHaveCount(1);
+  await expect(app.historyFavoriteButton(0)).toHaveAttribute('aria-pressed', 'true');
+});
