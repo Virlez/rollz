@@ -7,21 +7,6 @@ const REQUIRED_APP_SHELL = [
   './vendor/rollz-core/js/adapter.mjs',
   './vendor/rollz-core/pkg/rollz_core.js',
   './vendor/rollz-core/pkg/rollz_core_bg.wasm',
-];
-
-const OPTIONAL_APP_SHELL = [
-  './manifest.webmanifest',
-  './favicon.svg',
-  './og-image.svg',
-  './css/styles.css',
-  './css/base.css',
-  './css/layout.css',
-  './css/builder.css',
-  './css/results.css',
-  './css/history.css',
-  './css/favorites.css',
-  './css/states.css',
-  './css/responsive.css',
   './js/constants.js',
   './js/dice-palette.js',
   './js/dom.js',
@@ -38,6 +23,21 @@ const OPTIONAL_APP_SHELL = [
   './js/state.js',
   './js/ui.js',
   './js/app.js',
+];
+
+const OPTIONAL_APP_SHELL = [
+  './manifest.webmanifest',
+  './favicon.svg',
+  './og-image.svg',
+  './css/styles.css',
+  './css/base.css',
+  './css/layout.css',
+  './css/builder.css',
+  './css/results.css',
+  './css/history.css',
+  './css/favorites.css',
+  './css/states.css',
+  './css/responsive.css',
   './icons/flag-fr.svg',
   './icons/flag-gb.svg',
   './icons/apple-touch-icon.png',
@@ -91,7 +91,7 @@ self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys().then(keys => Promise.all(
       keys
-        .filter(key => key !== CACHE_NAME)
+        .filter(key => key.startsWith('rollz-shell-') && key !== CACHE_NAME)
         .map(key => caches.delete(key))
     )).then(() => self.clients.claim())
   );
@@ -128,22 +128,31 @@ function isAppShellAsset(url) {
 }
 
 async function cacheFirst(request) {
-  const cachedResponse = await caches.match(request, { ignoreSearch: true });
-  if (cachedResponse) return cachedResponse;
+  const cache = await caches.open(CACHE_NAME);
+  const cachedResponse = await cache.match(request, { ignoreSearch: true });
+  if (cachedResponse?.ok) return cachedResponse;
+  if (cachedResponse) await cache.delete(request, { ignoreSearch: true });
 
   const networkResponse = await fetch(request);
-  const cache = await caches.open(CACHE_NAME);
-  cache.put(request, networkResponse.clone());
+  if (networkResponse.ok) await cache.put(request, networkResponse.clone()).catch(() => {});
   return networkResponse;
 }
 
 async function networkFirst(request) {
+  const cache = await caches.open(CACHE_NAME);
+  const cached = async () => {
+    const response = await cache.match(request, { ignoreSearch: true });
+    if (response?.ok) return response;
+    if (request.mode === 'navigate') return cache.match('./index.html', { ignoreSearch: true });
+  };
   try {
     const networkResponse = await fetch(request);
-    const cache = await caches.open(CACHE_NAME);
-    cache.put(request, networkResponse.clone());
-    return networkResponse;
+    if (networkResponse.ok) {
+      await cache.put(request, networkResponse.clone()).catch(() => {});
+      return networkResponse;
+    }
+    return await cached() || networkResponse;
   } catch {
-    return caches.match(request, { ignoreSearch: true }).then(response => response || caches.match('./index.html', { ignoreSearch: true }));
+    return await cached() || Response.error();
   }
 }
