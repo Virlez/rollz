@@ -1,6 +1,7 @@
 import { expect, test } from './support/test';
 import { RollzApp } from './support/rollz-app';
 import { mockRandomOrg } from './support/test-helpers';
+import { startControlledOrigin } from './support/controlled-origin';
 
 test('loads the versioned WASM module and rolls with the installed package', async ({ page }) => {
   const wasmResponse = page.waitForResponse(r => r.url().endsWith('/rollz_core_bg.wasm'));
@@ -12,24 +13,46 @@ test('loads the versioned WASM module and rolls with the installed package', asy
   await expect(app.resultTotal).toHaveText('6');
 });
 
-test('offline reload retains the actual WASM engine and explicitly reports crypto fallback', async ({ page, context }) => {
+test('offline reload retains the actual WASM engine and explicitly reports crypto fallback', async ({ page, context, browserName }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
-  const app = new RollzApp(page);
-  await app.goto();
-  await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
-  await page.waitForFunction(async () => (await caches.keys()).some(key => key.startsWith('rollz-shell-')));
-  await context.setOffline(true);
+  // Control experiment: WebKit 26.4 / Playwright setOffline aborts navigation
+  // even with a minimal cache-only worker. Use a real server connection loss for
+  // the reload on that engine, then browser offline mode for the roll itself.
+  const origin = browserName === 'webkit' ? await startControlledOrigin() : null;
   try {
+    const app = new RollzApp(page);
+    if (origin) {
+      // Keep another origin document alive only on WebKit; the normal
+      // Chromium/Firefox offline single-tab reload remains unchanged.
+      const anchor = await context.newPage();
+      await anchor.goto(new URL('favicon.svg', origin.url).href);
+      await page.goto(origin.url);
+      await expect(page.locator('body')).toHaveAttribute('data-rollz-ready', 'true');
+    } else await app.goto();
+    await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+    await page.waitForFunction(async () => {
+      const key = (await caches.keys()).find(key => key.startsWith('rollz-shell-'));
+      if (!key) return false;
+      const cache = await caches.open(key);
+      return Boolean(await cache.match('/index.html', { ignoreSearch: true })) &&
+        Boolean(await cache.match('/vendor/rollz-core/pkg/rollz_core_bg.wasm', { ignoreSearch: true }));
+    });
+    if (origin) origin.disconnect();
+    else await context.setOffline(true);
     await app.reload();
+    if (origin) expect(origin.rejectedRequests()).toBeGreaterThan(0);
+    // Verify assets during the app-origin outage as well as the actual roll.
+    await expect.poll(() => page.locator('#lang-flag').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    await page.locator('#lang-toggle').click();
+    await expect.poll(() => page.locator('#lang-flag').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    if (origin) await context.setOffline(true);
     await app.rollFormula('1d1+2');
     await expect(app.resultTotal).toHaveText('3');
     await expect(app.resultSourceNote).toContainText('Web Crypto');
     await expect(app.offlineBadge).toBeVisible();
-    await expect.poll(() => page.locator('#lang-flag').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
-    await page.locator('#lang-toggle').click();
-    await expect.poll(() => page.locator('#lang-flag').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
   } finally {
     await context.setOffline(false);
+    await origin?.close();
   }
 });
 

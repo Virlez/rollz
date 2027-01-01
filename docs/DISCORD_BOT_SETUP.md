@@ -2,7 +2,7 @@
 
 ## Contenu
 
-Le bot Discord est en TypeScript dans `packages/discord-bot` et réutilise le noyau de lancer partagé dans `packages/core`.
+Le bot Discord est en TypeScript dans `packages/discord-bot` et réutilise le noyau Rust/WebAssembly [Rollz Core v0.1.0](https://github.com/Virlez/rollz-core/releases/tag/v0.1.0), via son point d’entrée Node.js.
 
 Pour un guide oriente utilisation quotidienne dans Discord, voir `docs/DISCORD_BOT_USER_GUIDE.md`.
 

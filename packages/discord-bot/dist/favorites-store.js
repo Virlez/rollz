@@ -1,7 +1,7 @@
 import { mkdir } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { MAX_FAVORITES } from '@rollz/core';
+import { MAX_FAVORITES } from '@rollz/wasm-core';
 function createId() {
     return `fav_${Date.now()}_${Math.random().toString(16).slice(2, 10)}`;
 }

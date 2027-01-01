@@ -17,12 +17,15 @@ test('cold WASM loading failure is visible and retry recovers once the network s
   await expect(app.resultTotal).toHaveText('6');
 });
 
-test('the Rollz service worker does not delete another application cache', async ({ page }) => {
+test('the Rollz service worker does not delete another application cache', async ({ page, context }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
   // Prepare an unrelated cache at the same origin before visiting Rollz.
-  await page.route('**/seed-cache', route => route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Cache setup</title>' }));
-  await page.goto('/seed-cache');
-  await page.evaluate(async () => { const cache = await caches.open('another-pwa'); await cache.put('/unrelated-test', new Response('preserve')); });
+  // Keep the other application's document alive, as in an actual multi-PWA origin.
+  // WebKit's ephemeral context drops cache entries on the last document navigation.
+  const seed = await context.newPage();
+  await seed.goto('/favicon.svg');
+  await seed.evaluate(async () => { const cache = await caches.open('another-pwa'); await cache.put('/unrelated-test', new Response('preserve')); });
+  expect(await seed.evaluate(async () => (await caches.match('/unrelated-test'))?.text())).toBe('preserve');
   const app = new RollzApp(page);
   await app.goto();
   // Controller activation reloads the document; tolerate that expected navigation.
@@ -93,10 +96,10 @@ test('an unavailable persistent history store does not discard in-session rolls'
   await expect(page.locator('.history-total')).toHaveText(['5', '3']);
 });
 
-test('failed startup removes only broken Rollz runtime responses from an old cache', async ({ page }) => {
-  await page.route('**/seed-runtime-cache', route => route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Cache setup</title>' }));
-  await page.goto('/seed-runtime-cache');
-  await page.evaluate(async () => {
+test('failed startup removes only broken Rollz runtime responses from an old cache', async ({ page, context }) => {
+  const seed = await context.newPage();
+  await seed.goto('/favicon.svg');
+  await seed.evaluate(async () => {
     const cache = await caches.open('rollz-shell-legacy');
     await cache.put('/vendor/rollz-core/pkg/rollz_core_bg.wasm', new Response('unavailable', { status: 503 }));
     await cache.put('/js/app.js', new Response('export {};', { headers: { 'Content-Type': 'text/javascript' } }));
@@ -104,6 +107,11 @@ test('failed startup removes only broken Rollz runtime responses from an old cac
     await unrelated.put('/vendor/rollz-core/pkg/rollz_core_bg.wasm', new Response('unrelated', { status: 503 }));
     localStorage.setItem('rollz_history', JSON.stringify([{ formula: '1d6', total: '4', breakdown: '[4]', timestamp: 1 }]));
   });
+  expect(await seed.evaluate(async () => {
+    const old = await caches.open('rollz-shell-legacy');
+    const unrelated = await caches.open('unrelated-cache');
+    return [Boolean(await old.match('/vendor/rollz-core/pkg/rollz_core_bg.wasm')),Boolean(await old.match('/js/app.js')),Boolean(await unrelated.match('/vendor/rollz-core/pkg/rollz_core_bg.wasm'))];
+  })).toEqual([true, true, true]);
   await page.route('**/vendor/rollz-core/pkg/rollz_core_bg.wasm', route => route.fulfill({ status: 503, body: 'unavailable' }));
   await page.goto('/');
   await expect(page.locator('#startup-error')).toBeVisible();

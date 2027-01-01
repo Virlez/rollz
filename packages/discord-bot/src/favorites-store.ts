@@ -1,7 +1,7 @@
 import { mkdir } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { MAX_FAVORITES, type AdvantageMode } from '@rollz/core';
+import { MAX_FAVORITES, type AdvantageMode } from '@rollz/wasm-core';
 
 export type FavoriteEntry = {
   id: string;

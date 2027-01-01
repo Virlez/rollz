@@ -1,6 +1,6 @@
 import { test, expect, vi } from 'vitest';
-import { executeRoll } from '../../packages/core/src/roll-service.js';
-import { RollValidationError } from '../../packages/core/src/limits.js';
+import { executeRoll } from '@rollz/wasm-core';
+import { RollValidationError } from '@rollz/wasm-core';
 
 test('executes every formula in every repetition, preserves order and provenance', async () => {
   const fetch = vi.fn();

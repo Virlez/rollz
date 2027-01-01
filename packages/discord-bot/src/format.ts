@@ -1,5 +1,5 @@
-import { describeFormula, type RollBatch, type RollExecution, type RollMode, type Token, type TokenResult } from '@rollz/core';
-import { EmbedBuilder, type MessageCreateOptions } from 'discord.js';
+import { describeFormula, type RollBatch, type RollExecution, type RollMode, type Token, type TokenResult } from '@rollz/wasm-core';
+import { AttachmentBuilder, EmbedBuilder, type MessageCreateOptions } from 'discord.js';
 
 function renderMode(mode: RollMode): string {
   if (mode.successMode) return 'succès';
@@ -140,24 +140,6 @@ function buildFieldName(batch: RollBatch, execution: RollExecution, index: numbe
   return `R${repetition} · F${formulaIndex} · ${execution.formula}`;
 }
 
-export function buildRollEmbed(batch: RollBatch, title: string, requestedBy: string): EmbedBuilder {
-  const embed = new EmbedBuilder()
-    .setTitle(title)
-    .setDescription([
-      `Input: ${batch.input}`,
-      `Mode: ${renderMode(batch.mode)}`,
-      batch.request.repeatCount > 1 ? `Repeats: ${batch.request.repeatCount}` : null,
-    ].join('\n'))
-    .addFields(batch.executions.map((execution: RollExecution, index: number) => ({
-      name: buildFieldName(batch, execution, index),
-      value: `\`\`\`md\n${formatExecution(execution)}\n\`\`\``,
-    })))
-    .setFooter({ text: `Demandé par ${requestedBy}` })
-    .setTimestamp(new Date());
-
-  return embed;
-}
-
 export function buildRollMessage(batch: RollBatch, title: string, requestedBy: string): MessageCreateOptions {
   const useInlineResults = batch.executions.length > 1 && batch.executions.length <= 4;
   const embed = new EmbedBuilder()
@@ -169,13 +151,23 @@ export function buildRollMessage(batch: RollBatch, title: string, requestedBy: s
     embed.setDescription(`**Répétitions**: ${batch.request.repeatCount}`);
   }
 
-  embed.addFields(batch.executions.map((execution, index) => ({
+  const fields = batch.executions.map((execution, index) => ({
     name: buildFieldName(batch, execution, index),
     value: formatExecution(execution, useInlineResults),
     inline: useInlineResults,
-  })));
-
-  return {
-    embeds: [embed],
-  };
+  }));
+  // A valid request may exceed Discord's embed envelope. Keep every result
+  // (including provenance) in a single attachment rather than losing the roll.
+  const length = title.length + requestedBy.length + 100
+    + fields.reduce((sum, field) => sum + field.name.length + field.value.length, 0);
+  if (fields.length > 25 || fields.some(field => field.name.length > 256 || field.value.length > 1024) || length > 6000) {
+    const report = fields.map(field => `${field.name}\n${field.value}`).join('\n\n');
+    embed.setDescription(`**${fields.length} résultats**. Le détail complet est joint à ce message.`);
+    return {
+      embeds: [embed],
+      files: [new AttachmentBuilder(Buffer.from(report, 'utf8'), { name: 'rollz-resultats.txt' })],
+    };
+  }
+  embed.addFields(fields);
+  return { embeds: [embed] };
 }

@@ -1,7 +1,7 @@
-import { executeRoll, normalizeRollMode, RollValidationError } from '@rollz/core';
+import { analyzeFormulas, executeRoll, normalizeRollMode, parseAndValidateRollRequest, RollValidationError } from '@rollz/wasm-core';
 import { EmbedBuilder, PermissionsBitField } from 'discord.js';
 import { buildRollMessage } from './format.js';
-import { publishResponse } from './publish.js';
+import { deferRollResponse, publishResponse, publishRollError } from './publish.js';
 function parseMode(mode) {
     if (mode === 'advantage' || mode === 'disadvantage') {
         return { advantageMode: mode, successMode: false };
@@ -10,6 +10,14 @@ function parseMode(mode) {
         return { advantageMode: 'none', successMode: true };
     }
     return normalizeRollMode({});
+}
+// v0.1.0 exposes syntax/limit validation separately from mode-aware execution.
+// Check its documented first-formula conflict without drawing dice.
+function validateRollInput(formula, mode, limits) {
+    const request = parseAndValidateRollRequest(formula, limits);
+    if ((mode.successMode || mode.advantageMode !== 'none') && analyzeFormulas(request.formulas).firstHasInlineAdvanced) {
+        throw new RollValidationError('Inline advanced dice conflict with global roll mode');
+    }
 }
 function parseVisibility(visibility) {
     return visibility === 'private' ? 'private' : 'public';
@@ -228,8 +236,10 @@ export async function handleRollCommand(interaction, config, guildConfigStore) {
     const mode = parseMode(interaction.options.getString('mode'));
     const visibility = parseVisibility(interaction.options.getString('visibility'));
     try {
+        validateRollInput(formula, mode, config.limits);
+        const plan = await deferRollResponse(interaction, config, guildConfigStore, visibility);
         const batch = await executeRoll(formula, mode, config.limits);
-        await publishResponse(interaction, buildRollMessage(batch, 'Jet Rollz', interaction.user.username), config, guildConfigStore, visibility);
+        await publishResponse(interaction, buildRollMessage(batch, 'Jet Rollz', interaction.user.username), plan);
     }
     catch (error) {
         const message = error instanceof RollValidationError
@@ -237,12 +247,7 @@ export async function handleRollCommand(interaction, config, guildConfigStore) {
             : error instanceof Error
                 ? error.message
                 : 'Le jet a échoué.';
-        if (interaction.deferred || interaction.replied) {
-            await interaction.followUp({ content: message, ephemeral: true });
-        }
-        else {
-            await interaction.reply({ content: message, ephemeral: true });
-        }
+        await publishRollError(interaction, message);
     }
 }
 export async function handleFavoriteCommand(interaction, config, favoritesStore, guildConfigStore) {
@@ -269,7 +274,7 @@ export async function handleFavoriteCommand(interaction, config, favoritesStore,
         const formula = interaction.options.getString('formula', true);
         const mode = parseMode(interaction.options.getString('mode'));
         try {
-            await executeRoll(formula, mode, config.limits);
+            validateRollInput(formula, mode, config.limits);
             const result = await favoritesStore.upsert({
                 guildId,
                 userId,
@@ -298,20 +303,17 @@ export async function handleFavoriteCommand(interaction, config, favoritesStore,
             return;
         }
         try {
+            validateRollInput(favorite.formula, favorite, config.limits);
+            const plan = await deferRollResponse(interaction, config, guildConfigStore, visibility);
             const batch = await executeRoll(favorite.formula, {
                 advantageMode: favorite.advantageMode,
                 successMode: favorite.successMode,
             }, config.limits);
-            await publishResponse(interaction, buildRollMessage(batch, `Favori ${favorite.name}`, interaction.user.username), config, guildConfigStore, visibility);
+            await publishResponse(interaction, buildRollMessage(batch, `Favori ${favorite.name}`, interaction.user.username), plan);
         }
         catch (error) {
             const message = error instanceof Error ? error.message : 'Impossible de relancer ce favori.';
-            if (interaction.deferred || interaction.replied) {
-                await interaction.followUp({ content: message, ephemeral: true });
-            }
-            else {
-                await interaction.reply({ content: message, ephemeral: true });
-            }
+            await publishRollError(interaction, message);
         }
     }
 }
