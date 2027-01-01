@@ -25,7 +25,7 @@ export async function mountApp() {
   page = new JSDOM(html, { url: 'http://localhost/', pretendToBeVisual: true });
   const { window } = page;
   for (const name of ['window', 'document', 'navigator', 'localStorage', 'Element', 'Node',
-    'HTMLElement', 'HTMLButtonElement', 'HTMLInputElement'] as const) {
+    'HTMLElement', 'HTMLButtonElement', 'HTMLInputElement', 'crypto'] as const) {
     vi.stubGlobal(name, name === 'window' ? window : window[name]);
   }
   // jsdom has no layout engine: CSS/media queries and scrolling stay in E2E.

@@ -117,7 +117,12 @@ export function loadFavorites() {
   try {
     const rawEntries = JSON.parse(localStorage.getItem(FAVORITES_KEY) || '[]');
     if (Array.isArray(rawEntries) && rawEntries.some(entry => entry && typeof entry === 'object' && Array.isArray(entry.favorites))) {
-      state.favorites = rawEntries.map(normalizeFavoriteCategory).filter(Boolean);
+      const categories = rawEntries.map(normalizeFavoriteCategory).filter(Boolean);
+      const legacy = rawEntries.filter(entry => !entry || typeof entry !== 'object' || !Array.isArray(entry.favorites))
+        .map(normalizeFavoriteEntry).filter(Boolean);
+      state.favorites = categories;
+      if (legacy.length) ensureDefaultCategory().favorites.push(...legacy);
+      ensureFavoriteCountLimit();
     } else if (Array.isArray(rawEntries)) {
       const migratedFavorites = rawEntries.map(normalizeFavoriteEntry).filter(Boolean).slice(0, MAX_FAVORITES);
       state.favorites = migratedFavorites.length > 0
@@ -133,7 +138,7 @@ export function loadFavorites() {
   renderFavorites();
 }
 
-export function saveFavorites() {
+function saveFavorites() {
   try {
     localStorage.setItem(FAVORITES_KEY, JSON.stringify(state.favorites));
   } catch {}
@@ -143,11 +148,7 @@ export function isFavoriteFormula(formula, options = {}) {
   return state.favorites.some(category => category.favorites.some(entry => favoriteMatches(entry, formula, options)));
 }
 
-export function getFavoriteCategories() {
-  return state.favorites;
-}
-
-export function createFavoriteCategory(name) {
+function createFavoriteCategory(name) {
   const normalizedName = sanitizeName(name);
   if (!normalizedName) return null;
 
@@ -195,7 +196,7 @@ export async function promptCreateFavoriteCategory() {
   return category;
 }
 
-export function renameFavoriteCategory(categoryId, nextName) {
+function renameFavoriteCategory(categoryId, nextName) {
   const category = getCategoryById(categoryId);
   const normalizedName = sanitizeName(nextName);
   if (!category || !normalizedName) return false;
@@ -243,7 +244,7 @@ export async function promptRenameFavoriteCategory(categoryId) {
   return renamed;
 }
 
-export function deleteFavoriteCategory(categoryId) {
+function deleteFavoriteCategory(categoryId) {
   const index = state.favorites.findIndex(category => category.id === categoryId);
   if (index < 0) return false;
 
@@ -282,7 +283,7 @@ export function toggleFavoriteCategoryCollapsed(categoryId) {
   return true;
 }
 
-export function updateFavoriteLabel(favoriteId, label) {
+function updateFavoriteLabel(favoriteId, label) {
   const normalizedLabel = sanitizeName(label);
 
   for (const category of state.favorites) {
@@ -320,7 +321,7 @@ export async function promptEditFavoriteLabel(favoriteId) {
   return updated;
 }
 
-export function addFavoriteFormula(formula, options = {}) {
+function addFavoriteFormula(formula, options = {}) {
   const normalizedFormula = formula.trim();
   if (!normalizedFormula) return null;
 
@@ -355,18 +356,6 @@ export function addFavoriteFormula(formula, options = {}) {
   ensureFavoriteCountLimit();
   saveFavorites();
   return { ...favorite, categoryId: targetCategory.id };
-}
-
-export function removeFavoriteFormula(formula, options = {}) {
-  for (const category of state.favorites) {
-    const index = category.favorites.findIndex(entry => favoriteMatches(entry, formula, options));
-    if (index >= 0) {
-      category.favorites.splice(index, 1);
-      saveFavorites();
-      return true;
-    }
-  }
-  return false;
 }
 
 export function removeFavoriteById(favoriteId) {

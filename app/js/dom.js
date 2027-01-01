@@ -10,7 +10,6 @@ export const dom = {
   modifierDecBtn: document.getElementById('modifier-dec'),
   rollBtn: document.getElementById('roll-btn'),
   resultSection: document.getElementById('result-section'),
-  resultCard: document.getElementById('result-card'),
   resultFormula: document.getElementById('result-formula'),
   resultBreakdown: document.getElementById('result-breakdown'),
   resultTotalRow: document.getElementById('result-total-row'),

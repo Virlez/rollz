@@ -6,7 +6,7 @@
 
 ## English
 
-Rollz is a TTRPG dice roller built with plain HTML, CSS, and JavaScript. It uses `random.org` when available and falls back to `crypto` when needed.
+Rollz is a TTRPG dice roller with a plain HTML, CSS and JavaScript interface and the shared Rust/WebAssembly Rollz Core engine. It uses `random.org` when available and falls back to Web Crypto when needed.
 
 ### Why Rollz?
 
@@ -29,7 +29,7 @@ For full interface walkthroughs, rules, and examples, use the guides above.
 
 ### Run locally
 
-This is a static project. Serve `app/` as the web root.
+This is a static project. Install dependencies with `npm ci`, run `npm run build:pwa`, then serve `app/` as the web root. The PWA uses the locked [Rollz Core v0.1.0 release](https://github.com/Virlez/rollz-core/releases/tag/v0.1.0) (Rust/WebAssembly). The legacy Discord workspace is not migrated yet.
 
 - Example: `npx http-server app`
 - Windows: `cmd /c npx http-server app -p 8081 -c-1`
@@ -66,7 +66,7 @@ Use Node.js 24 and `npm ci`. Unit and mutation testing: [guide and results](docs
 
 ```text
 rollz/
-├── index.html
+├── index.html  # redirects to app/
 ├── LICENSE
 ├── README.md
 ├── app/
@@ -111,7 +111,7 @@ You may use, modify, and redistribute Rollz, including commercially, subject to 
 
 ## Français
 
-Rollz est un lanceur de dés JDR/TTRPG dark fantasy conçu en HTML, CSS et JavaScript vanilla. Il utilise `random.org` quand disponible et bascule sur `crypto` si nécessaire.
+Rollz est un lanceur de dés JDR/TTRPG dark fantasy avec une interface HTML, CSS et JavaScript vanilla et le moteur partagé Rollz Core en Rust/WebAssembly. Il utilise `random.org` quand disponible et bascule sur Web Crypto si nécessaire.
 
 ### Pourquoi Rollz ?
 
@@ -134,7 +134,7 @@ Pour les règles détaillées, les captures et les cas d'usage, utilise les guid
 
 ### Lancer en local
 
-Le projet est statique. Il faut servir `app/` comme racine web.
+Le projet est statique. Installe les dépendances avec `npm ci`, exécute `npm run build:pwa`, puis sers `app/` comme racine web. La PWA utilise la [release Rollz Core v0.1.0](https://github.com/Virlez/rollz-core/releases/tag/v0.1.0) verrouillée (Rust/WebAssembly). Le workspace Discord historique n’est pas encore migré.
 
 - Exemple : `npx http-server app`
 - Windows : `cmd /c npx http-server app -p 8081 -c-1`
@@ -175,7 +175,7 @@ rollz/
 ├── LICENSE
 ├── README.md
 ├── app/
-│   ├── index.html
+│   ├── index.html  # redirection vers app/
 │   ├── manifest.webmanifest
 │   ├── sw.js
 │   ├── css/

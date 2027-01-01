@@ -39,6 +39,7 @@ export const i18n = {
     favoritesEmpty: 'No favorites yet — save a formula from your history.',
     rolling: 'Rolling…',
     footerMain: 'True random numbers by <a href="https://www.random.org" target="_blank" rel="noopener noreferrer">random.org</a> &bull; <a href="https://github.com/Virlez/rollz" target="_blank" rel="noopener noreferrer">GitHub</a>',
+    formulaLimits: 'Request exceeds shared dice engine safety limits.',
     errorInvalid: 'Invalid formula. Try something like: 2d6 + 4',
     errorRoll: 'Roll failed: ',
     justNow: 'just now',
@@ -153,6 +154,7 @@ export const i18n = {
     favoritesEmpty: 'Aucun favori pour le moment — sauvegardez une formule depuis l\'historique.',
     rolling: 'Lancer en cours…',
     footerMain: 'Nombres aléatoires vrais par <a href="https://www.random.org" target="_blank" rel="noopener noreferrer">random.org</a> &bull; <a href="https://github.com/Virlez/rollz" target="_blank" rel="noopener noreferrer">GitHub</a>',
+    formulaLimits: 'La demande dépasse les limites de sécurité du moteur de dés.',
     errorInvalid: 'Formule invalide. Essayez par exemple : 2d6 + 4',
     errorRoll: 'Le lancer a échoué : ',
     justNow: 'à l\'instant',
@@ -288,8 +290,8 @@ export function applyTranslations() {
   const flagEl = document.getElementById('lang-flag');
   if (flagEl) {
     flagEl.src = currentLang === 'en'
-      ? 'https://flagcdn.com/w40/fr.png'
-      : 'https://flagcdn.com/w40/gb.png';
+      ? './icons/flag-fr.svg'
+      : './icons/flag-gb.svg';
     flagEl.alt = currentLang === 'en' ? 'FR' : 'EN';
   }
 }

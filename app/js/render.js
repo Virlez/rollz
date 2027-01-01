@@ -95,7 +95,7 @@ function appendDiceResults(diceRow, token, detail, startIndex, classify) {
  * @param {RollResult} result
  * @param {RenderTarget} target
  */
-export function renderSingleResult(result, target) {
+function renderSingleResult(result, target) {
   const {
     total,
     tokens,
@@ -279,7 +279,7 @@ export function renderSingleResult(result, target) {
  * @param {RollResult} result
  * @returns {HTMLDivElement}
  */
-export function createResultSubBlock(result) {
+function createResultSubBlock(result) {
   const block = document.createElement('div');
   block.className = 'result-sub-block';
 

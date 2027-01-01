@@ -2,14 +2,15 @@ import { dom } from './dom.js';
 import { evaluateTokens } from './engine.js';
 import { buildHistoryBreakdownSummary, pushHistory } from './history.js';
 import { t } from './i18n.js';
-import { normalizeRollMode, parseRollRequest } from './parser.js';
-import { createRandomNumberSource } from './random.js';
+import { normalizeRollMode, parseRollRequest, isWithinRequestLimits } from './parser.js';
+import { createRandomNumberSource } from '@rollz/wasm-core';
 import { renderResult } from './render.js';
 import { getCurrentRollMode } from './roll-mode.js';
 import { state } from './state.js';
-import { getFormulaCompatibilityIssues, showError } from './ui.js';
+import { getFormulaCompatibilityIssues, showError, updateFormulaPreview } from './ui.js';
 
 function setRollingUi(isRolling) {
+  state.isRolling = isRolling;
   dom.rollBtn.disabled = isRolling;
   dom.rollBtn.classList.toggle('is-rolling', isRolling);
   dom.spinnerOverlay.hidden = !isRolling;
@@ -20,6 +21,7 @@ function setRollingUi(isRolling) {
   }
 
   dom.spinnerOverlay.setAttribute('aria-hidden', 'true');
+  updateFormulaPreview();
 }
 
 async function evaluateFormulaEntry(entry, index, rollMode) {
@@ -52,12 +54,18 @@ function buildRepeatedTotalSummary(repeatedRolls) {
 }
 
 export async function rollFormulaInput(rawInput, options = {}) {
+  if (state.isRolling) return false;
   const raw = rawInput.trim();
   const request = parseRollRequest(raw);
   const rollMode = normalizeRollMode(options.mode ?? getCurrentRollMode());
 
   if (!request) {
     showError(t('errorInvalid'));
+    return false;
+  }
+
+  if (!isWithinRequestLimits(raw, request)) {
+    showError(t('formulaLimits'));
     return false;
   }
 

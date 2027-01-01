@@ -159,3 +159,39 @@ test('pending HTTP request disables rolling and exposes the spinner until comple
   expect(app.history()).toHaveLength(1);
   ready();
 });
+
+test('one malformed stored history row does not discard other valid entries on the next roll', async () => {
+  app.window.localStorage.setItem('rollz_history', JSON.stringify([
+    { formula: '1d6', total: '3', breakdown: '[3]', timestamp: 10 },
+    null,
+    { formula: '1d8', total: '6', breakdown: '[6]', timestamp: 20 },
+  ]));
+  const { loadHistory } = await import('../../app/js/history.js');
+  loadHistory();
+  expect(app.texts('.history-total')).toEqual(['3', '6']);
+  app.draws([{ sides: 6, values: [4] }]);
+  app.input('#formula-input', '1d6'); await app.roll();
+  expect(app.history().map(entry => entry.total)).toEqual(['4', '3', '6']);
+});
+
+test('a rejected oversized formula edited mid-roll stays disabled after the in-flight roll finishes', async () => {
+  let release!: (response: Response) => void;
+  app.fetch.mockReturnValue(new Promise<Response>(resolve => { release = resolve; }));
+  app.input('#formula-input', '1d6');
+  app.element<HTMLButtonElement>('#roll-btn').click();
+  await vi.waitFor(() => expect(app.fetch).toHaveBeenCalledTimes(1));
+  app.input('#formula-input', '1001x1d6');
+  expect(app.element<HTMLButtonElement>('#roll-btn').disabled).toBe(true);
+  release(new Response('4\n'));
+  await vi.waitFor(() => expect(app.element('#spinner-overlay').hidden).toBe(true));
+  expect(app.element<HTMLButtonElement>('#roll-btn').disabled).toBe(true);
+  expect(app.fetch).toHaveBeenCalledTimes(1);
+});
+
+test('loading a larger historical data set retains at most the newest 30 entries', async () => {
+  const saved = Array.from({ length: 35 }, (_, i) => ({ formula: '1d6+' + i, total: String(i), breakdown: '[1]', timestamp: 100 - i }));
+  app.window.localStorage.setItem('rollz_history', JSON.stringify(saved));
+  const { loadHistory } = await import('../../app/js/history.js');
+  loadHistory();
+  expect(app.texts('.history-total')).toEqual(saved.slice(0, 30).map(entry => entry.total));
+});

@@ -1,7 +1,7 @@
 import { APP_VERSION, EXPERT_MODE_KEY } from './constants.js';
 import { dom, isStandaloneMode } from './dom.js';
 import { t } from './i18n.js';
-import { analyzeFormulas, describeRollRequest, parseRollRequest } from './parser.js';
+import { analyzeFormulas, describeRollRequest, parseRollRequest, isWithinRequestLimits } from './parser.js';
 import { state } from './state.js';
 
 let formulaSelectionStart = null;
@@ -50,7 +50,7 @@ export function getFormulaCompatibilityIssues(formulas, mode = {}) {
   return issues;
 }
 
-export function clampModifier(value) {
+function clampModifier(value) {
   return Math.max(-99, Math.min(99, value));
 }
 
@@ -204,6 +204,13 @@ export function updateFormulaPreview() {
     return;
   }
 
+  if (!isWithinRequestLimits(raw, request)) {
+    dom.formulaPreview.textContent = t('formulaLimits');
+    dom.formulaPreview.className = 'formula-preview is-invalid';
+    dom.rollBtn.disabled = true;
+    return;
+  }
+
   const { formulas } = request;
 
   const analysis = analyzeFormulas(formulas);
@@ -237,7 +244,7 @@ export function updateFormulaPreview() {
 
   dom.formulaPreview.textContent = '✓  ' + describeRollRequest(request) + advWarning + successWarning;
   dom.formulaPreview.className = 'formula-preview is-valid';
-  dom.rollBtn.disabled = false;
+  dom.rollBtn.disabled = state.isRolling;
 }
 
 /**
@@ -268,7 +275,7 @@ export function updateInstallUI() {
   dom.installBtn.hidden = state.isInstalled || !state.deferredInstallPrompt;
 }
 
-export async function triggerInstallPrompt() {
+async function triggerInstallPrompt() {
   if (!state.deferredInstallPrompt) return;
 
   const installPrompt = state.deferredInstallPrompt;
@@ -307,7 +314,7 @@ export function registerServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
   if (navigator.webdriver) return;
 
-  window.addEventListener('load', () => {
+  const start = () => {
     let hasRefreshedForNewWorker = false;
 
     const requestSkipWaiting = worker => {
@@ -355,5 +362,7 @@ export function registerServiceWorker() {
         });
       })
       .catch(() => {});
-  }, { once: true });
+  };
+  if (document.readyState === 'complete') start();
+  else window.addEventListener('load', start, { once: true });
 }

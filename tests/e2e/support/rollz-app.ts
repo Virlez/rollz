@@ -210,11 +210,13 @@ export class RollzApp {
   async goto(): Promise<void> {
     await this.page.goto('/');
     await this.rollButton.waitFor();
+    await expect(this.page.locator('body')).toHaveAttribute('data-rollz-ready', 'true');
   }
 
   async reload(): Promise<void> {
     await this.page.reload();
     await this.rollButton.waitFor();
+    await expect(this.page.locator('body')).toHaveAttribute('data-rollz-ready', 'true');
   }
 
   async fillFormula(formula: string): Promise<void> {

@@ -34,3 +34,6 @@ desktop.ini
 # Mutation testing artifacts
 .stryker-tmp/
 reports/mutation/
+
+# Versioned PWA runtime prepared from the locked release tarball
+app/vendor/rollz-core/

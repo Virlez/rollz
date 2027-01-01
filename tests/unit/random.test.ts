@@ -1,11 +1,11 @@
 import { webcrypto } from 'node:crypto';
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 import * as core from '../../packages/core/src/random.js';
-import * as web from '../../app/js/random.js';
+import * as web from '@rollz/wasm-core';
 
 for (const [name, random] of Object.entries({ core, web })) {
   describe(`${name} random source`, () => {
-    beforeEach(() => { vi.stubGlobal('window', { crypto: webcrypto }); });
+    beforeEach(() => { vi.stubGlobal('crypto', webcrypto); vi.stubGlobal('window', { crypto: webcrypto }); });
 
     test('requests the expected RANDOM.ORG parameters and parses newline-separated integers', async () => {
       const fetch = vi.fn().mockResolvedValue(new Response(' 1\n6\n', { status: 200 }));
@@ -37,7 +37,8 @@ for (const [name, random] of Object.entries({ core, web })) {
       });
       expect(random.getCryptoRandomNumbers(3, 6)).toEqual([6, 1, 6]);
       expect(getRandomValues).toHaveBeenCalledTimes(1);
-      expect(random.getCryptoRandomNumbers(0, 6)).toEqual([]);
+      if (name === 'core') expect(random.getCryptoRandomNumbers(0, 6)).toEqual([]);
+      else expect(() => random.getCryptoRandomNumbers(0, 6)).toThrow('Invalid draw dimensions');
       expect(getRandomValues).toHaveBeenCalledTimes(1);
     });
 
@@ -74,13 +75,15 @@ for (const [name, random] of Object.entries({ core, web })) {
 }
 
 test('web crypto reports unavailable API instead of inventing a random result', () => {
-  vi.stubGlobal('window', {});
+  vi.stubGlobal('crypto', undefined); vi.stubGlobal('window', {});
   expect(() => web.getCryptoRandomNumbers(1, 6)).toThrow('Web Crypto is unavailable');
-  vi.stubGlobal('window', { crypto: {} });
+  vi.stubGlobal('crypto', {}); vi.stubGlobal('window', { crypto: {} });
   expect(() => web.getCryptoRandomNumbers(1, 6)).toThrow('Web Crypto is unavailable');
 });
 
-test('web convenience helper returns a random draw', async () => {
+test('published provider source returns a random draw', async () => {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('3\n')));
-  expect(await web.getRandomNumbers(1, 6)).toEqual([3]);
+  const source = web.createRandomNumberSource();
+  expect(await source.getRandomNumbers(1, 6)).toEqual([3]);
+  expect(source.getSource()).toBe('randomorg');
 });
