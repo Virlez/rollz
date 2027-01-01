@@ -41,7 +41,7 @@
  */
 
 // Dice parsing and description come from the versioned shared WASM core.
-import { normalizeRollMode } from '@rollz/wasm-core';
+import { normalizeRollMode, validateRollRequest } from '@rollz/wasm-core';
 export { parseFormula, parseFormulaInput, parseRollRequest, describeFormula, describeFormulaInput, describeRollRequest, analyzeFormulas, normalizeRollMode } from '@rollz/wasm-core';
 
 /**
@@ -56,4 +56,14 @@ export function normalizeHistoryEntry(entry) {
     timestamp: typeof entry.timestamp === 'number' ? entry.timestamp : Date.now(),
     mode: normalizeRollMode(entry.mode),
   };
+}
+
+// Preserve generous PWA functionality but enforce the shared engine's absolute safety bounds.
+const PWA_LIMITS = Object.freeze({ maxRepeatCount: 1000, maxFormulasPerRequest: 100, maxDicePerFormula: 10000, maxInputLength: 20000 });
+
+/** @param {string} raw @param {RollRequest} request */
+export function isWithinRequestLimits(raw, request) {
+  if (raw.length > PWA_LIMITS.maxInputLength) return false;
+  try { validateRollRequest(request, PWA_LIMITS); return true; }
+  catch { return false; }
 }

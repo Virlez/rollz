@@ -124,3 +124,18 @@ test('unchecking advantage refreshes the preview and removes its warning', () =>
   expect(app.text('#formula-preview')).not.toContain('⚠');
   expect(app.element<HTMLInputElement>('#advantage-check').checked).toBe(false);
 });
+
+test.each(['1001x1d6', '10001d6', '1000x101d6', Array(101).fill('1d6').join(';')])('blocks requests beyond shared-core safety limits before any draw: %s', input => {
+  app.input('#formula-input', input);
+  expect(rollButton().disabled).toBe(true);
+  expect(app.text('#formula-preview')).toContain('safety limits');
+  expect(app.fetch).not.toHaveBeenCalled();
+});
+
+test('direct roll submission also rejects an oversized request without contacting the provider', async () => {
+  const { rollFormulaInput } = await import('../../app/js/roll-service.js');
+  expect(await rollFormulaInput('1001x1d6')).toBe(false);
+  expect(app.text('#error-text')).toContain('safety limits');
+  expect(app.fetch).not.toHaveBeenCalled();
+  expect(app.history()).toEqual([]);
+});

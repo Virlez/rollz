@@ -2,7 +2,7 @@ import { dom } from './dom.js';
 import { evaluateTokens } from './engine.js';
 import { buildHistoryBreakdownSummary, pushHistory } from './history.js';
 import { t } from './i18n.js';
-import { normalizeRollMode, parseRollRequest } from './parser.js';
+import { normalizeRollMode, parseRollRequest, isWithinRequestLimits } from './parser.js';
 import { createRandomNumberSource } from './random.js';
 import { renderResult } from './render.js';
 import { getCurrentRollMode } from './roll-mode.js';
@@ -58,6 +58,11 @@ export async function rollFormulaInput(rawInput, options = {}) {
 
   if (!request) {
     showError(t('errorInvalid'));
+    return false;
+  }
+
+  if (!isWithinRequestLimits(raw, request)) {
+    showError(t('formulaLimits'));
     return false;
   }
 

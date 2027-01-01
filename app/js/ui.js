@@ -1,7 +1,7 @@
 import { APP_VERSION, EXPERT_MODE_KEY } from './constants.js';
 import { dom, isStandaloneMode } from './dom.js';
 import { t } from './i18n.js';
-import { analyzeFormulas, describeRollRequest, parseRollRequest } from './parser.js';
+import { analyzeFormulas, describeRollRequest, parseRollRequest, isWithinRequestLimits } from './parser.js';
 import { state } from './state.js';
 
 let formulaSelectionStart = null;
@@ -199,6 +199,13 @@ export function updateFormulaPreview() {
 
   if (!request) {
     dom.formulaPreview.textContent = t('formulaInvalid');
+    dom.formulaPreview.className = 'formula-preview is-invalid';
+    dom.rollBtn.disabled = true;
+    return;
+  }
+
+  if (!isWithinRequestLimits(raw, request)) {
+    dom.formulaPreview.textContent = t('formulaLimits');
     dom.formulaPreview.className = 'formula-preview is-invalid';
     dom.rollBtn.disabled = true;
     return;

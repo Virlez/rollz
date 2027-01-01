@@ -39,6 +39,8 @@ const OPTIONAL_APP_SHELL = [
   './js/state.js',
   './js/ui.js',
   './js/app.js',
+  './icons/flag-fr.svg',
+  './icons/flag-gb.svg',
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',
   './icons/icon-512.png',

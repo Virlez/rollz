@@ -25,6 +25,9 @@ test('offline reload retains the actual WASM engine and explicitly reports crypt
     await expect(app.resultTotal).toHaveText('3');
     await expect(app.resultSourceNote).toContainText('Web Crypto');
     await expect(app.offlineBadge).toBeVisible();
+    await expect.poll(() => page.locator('#lang-flag').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    await page.locator('#lang-toggle').click();
+    await expect.poll(() => page.locator('#lang-flag').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
   } finally {
     await context.setOffline(false);
   }
